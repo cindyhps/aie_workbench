@@ -1,0 +1,872 @@
+/* Updates page: journal timeline, entries, and the calendar strip. */
+
+/* ---------- Updates · journal ---------- */
+.layout.single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1120px;
+}
+.journal {
+  display: grid;
+  gap: 20px;
+}
+.journalBar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.journalSearch {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--subtle);
+  box-shadow: var(--shadow);
+}
+.journalSearch:focus-within {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.journalSearch input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.journalSearch input::placeholder {
+  color: var(--subtle);
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.journalPrompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-radius: 28px;
+  background: var(--ink);
+  color: color-mix(in srgb, var(--white) 72%, transparent);
+}
+.journalPrompt strong {
+  display: block;
+  color: var(--white);
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
+}
+.journalPrompt p {
+  margin-top: 2px;
+  font-size: 0.875rem;
+}
+.journalPrompt code {
+  background: color-mix(in srgb, var(--white) 12%, transparent);
+  color: var(--white);
+}
+.journalPrompt .contextIcon {
+  background: rgb(81 80 255 / 0.9);
+  color: var(--white);
+}
+/* Skill buttons: Draft today and Weekly report. */
+.journalActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+.journalAction {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 28px;
+}
+.journalActionText {
+  flex: 1;
+  min-width: 0;
+}
+.journalActionText strong {
+  display: block;
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
+}
+.journalActionText > p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.journalAction .secondary {
+  flex: none;
+  align-self: center;
+}
+.journalAction .secondary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.journalActionText .runLine {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 8px;
+  color: var(--subtle);
+  font-size: 0.8125rem;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.runLine b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.runLine.running {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--purple);
+}
+.runLine.failed b,
+.runLine.busy b {
+  color: var(--red);
+}
+.journalActionText .localOnly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.localOnly em {
+  color: var(--subtle);
+  font-style: normal;
+}
+.localOnly button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--purple);
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.localOnly button:hover {
+  text-decoration: underline;
+}
+
+.weeklyReport {
+  padding: 18px 24px;
+  border-radius: 28px;
+}
+.weeklyReport summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  cursor: pointer;
+}
+.weeklyReport summary strong {
+  letter-spacing: -0.02em;
+}
+.weeklyReport summary span {
+  color: var(--subtle);
+  font-size: 0.8125rem;
+}
+.weeklyReportTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.weeklyReportTools code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.weeklyReportText {
+  max-height: 520px;
+  margin-top: 14px;
+  padding: 18px;
+  overflow: auto;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font:
+    0.8125rem/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.journalEmpty {
+  padding: 40px 28px;
+  border-radius: 28px;
+  background: var(--white);
+  color: var(--muted);
+  text-align: center;
+}
+
+.journalMonth {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+.journalMonthHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.journalMonthHead h2 {
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.journalMonthHead h2 span {
+  color: var(--subtle);
+}
+.journalMonthHead p {
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.journalTimeline {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journalTimeline::before {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 35px;
+  width: 1px;
+  background: var(--line-strong);
+  content: "";
+}
+.journalEntry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.journalDate {
+  position: sticky;
+  top: 96px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  padding: 10px 0 8px;
+  border-radius: 22px;
+  background: var(--paper);
+  text-align: center;
+}
+.journalDate strong {
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.journalDate span {
+  margin-top: 4px;
+  color: var(--subtle);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.journalEntry.draft .journalDate {
+  background: var(--lavender);
+  color: var(--purple);
+}
+
+.journalCard {
+  min-width: 0;
+  padding: 22px 26px 24px;
+  border-radius: 28px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.journalEntry.draft .journalCard {
+  box-shadow:
+    inset 0 0 0 1.5px var(--purple),
+    var(--shadow);
+}
+.journalMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.tag.soft {
+  background: var(--canvas);
+  color: var(--muted);
+}
+.tag.leave {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.tag.holiday {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.tag.draft {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.journalCopy {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  opacity: 0.55;
+  transition: opacity 0.18s ease-out;
+}
+.journalCard:hover .journalCopy,
+.journalCopy:focus-visible {
+  opacity: 1;
+}
+
+.journalNotes {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.journalNotes ul {
+  margin: 0;
+  padding-left: 20px;
+  list-style: none;
+}
+.journalNotes > ul {
+  padding-left: 0;
+}
+.journalNotes li {
+  position: relative;
+  margin: 3px 0;
+}
+.journalNotes li::before {
+  position: absolute;
+  top: 0.66em;
+  left: -14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  content: "";
+}
+.journalNotes > ul > li {
+  padding-left: 16px;
+  margin: 6px 0;
+}
+.journalNotes > ul > li::before {
+  left: 0;
+  top: 0.58em;
+  width: 7px;
+  height: 7px;
+  background: var(--purple);
+}
+.journalNotes > ul > li > span {
+  font-weight: 500;
+}
+.journalNotes ul ul {
+  margin-top: 2px;
+  color: var(--muted);
+}
+.journalNotes ul ul ul {
+  border-left: 1px solid var(--line);
+  margin-left: -6px;
+  padding-left: 20px;
+}
+.journalNotes li.done > span {
+  color: var(--subtle);
+}
+.journalNotes li.done::before {
+  background: var(--green);
+}
+.journalNotes s {
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.journalNotes a {
+  color: var(--purple);
+  text-decoration: underline;
+  text-decoration-color: rgb(81 80 255 / 0.3);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.18s;
+}
+.journalNotes a:hover {
+  text-decoration-color: var(--purple);
+}
+.journalNotes a.chipLink {
+  display: inline-flex;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--lavender);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.journalNotes a.chipLink:hover {
+  background: color-mix(in srgb, var(--purple) 18%, var(--white));
+}
+.journalSource {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--purple);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 640px) {
+  .journalBar .secondary {
+    padding-inline: 14px;
+  }
+  .journalBar {
+    flex-wrap: wrap;
+  }
+  .journalSearch {
+    flex-basis: 100%;
+  }
+  .journalAction {
+    flex-wrap: wrap;
+  }
+  .journalAction .secondary {
+    width: 100%;
+  }
+  .weeklyReportTools {
+    flex-wrap: wrap;
+  }
+  .weeklyReportTools code {
+    flex-basis: 100%;
+  }
+  .journalTimeline::before {
+    left: 23px;
+  }
+  .journalEntry {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .journalDate {
+    width: 48px;
+    top: 120px;
+    border-radius: 16px;
+  }
+  .journalDate strong {
+    font-size: 1.375rem;
+  }
+  .journalCard {
+    padding: 18px;
+    border-radius: 22px;
+  }
+  .journalMonthHead {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+  .journalCopy {
+    transition: none;
+  }
+}
+
+/* Journal calendar strip */
+.journalCal {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  border-radius: 28px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.journalCalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journalCalLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.journalCalLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.journalCalLegend .calDay {
+  width: 11px;
+  height: 11px;
+  cursor: default;
+}
+.journalCalNav {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.journalCalNav .iconButton {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.journalCalStrip {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  padding: 4px 4px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.calMonth {
+  flex: none;
+  scroll-snap-align: start;
+}
+.calMonthHead {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+}
+.calMonthHead span {
+  color: var(--subtle);
+}
+.calMonthHead small {
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--purple);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 14px);
+  gap: 3px;
+}
+.calWeekday {
+  color: var(--subtle);
+  font-size: 0.5625rem;
+  line-height: 14px;
+  text-align: center;
+}
+.calDay {
+  display: block;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--canvas);
+  cursor: pointer;
+  transition: transform 0.12s ease-out;
+}
+.calDay:hover {
+  transform: scale(1.25);
+}
+.calDay.weekend {
+  background: var(--line);
+}
+.calDay.future {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.calDay.has {
+  background: var(--purple);
+}
+.calDay.has.draft {
+  background: var(--lavender);
+  box-shadow: inset 0 0 0 1.5px var(--purple);
+}
+.calDay.has.leave {
+  background: #f08a6c;
+}
+.calDay.has.holiday {
+  background: var(--green);
+}
+.calDay.today {
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.calDay.selected {
+  box-shadow:
+    0 0 0 2px var(--white),
+    0 0 0 3.5px var(--ink);
+  transform: scale(1.15);
+}
+.calDay:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.journalCalDetail {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.journalCalDetailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.journalCalDetailHead h3 {
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
+}
+.journalCalDetailHead .iconButton {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.journalCalDetail .journalCard {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.journalCalDetail .journalEmpty {
+  padding: 22px;
+  background: var(--paper);
+}
+@media (max-width: 640px) {
+  .journalCal {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .journalCalStrip {
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calDay {
+    transition: none;
+  }
+}
+.journalMode {
+  flex: none;
+}
+.journalMode button {
+  padding-inline: 16px;
+}
+@media (max-width: 640px) {
+  .journalBar {
+    flex-wrap: wrap;
+  }
+  .journalSearch {
+    flex-basis: 100%;
+  }
+}
+
+/* Updates: section labels, tables and code blocks inside an entry's notes. */
+.journalNotes li.label {
+  margin-top: 14px;
+  padding-left: 0;
+}
+.journalNotes li.label::before,
+.journalNotes li.block::before {
+  display: none;
+}
+.journalNotes li.label > span {
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.journalNotes li.label > ul {
+  margin-top: 4px;
+  color: inherit;
+}
+.journalNotes > ul > li.block {
+  padding-left: 0;
+}
+.journalTable {
+  max-width: 100%;
+  margin: 8px 0;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.journalTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.journalTable th,
+.journalTable td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: normal;
+}
+.journalTable th {
+  background: var(--paper);
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.journalTable tr:last-child td {
+  border-bottom: 0;
+}
+.journalTable td {
+  min-width: 80px;
+}
+.journalCode {
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--ink);
+  color: color-mix(in srgb, var(--white) 88%, var(--ink));
+  font: 0.78rem/1.55 var(--mono);
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+/* Updates → daily journal: months fold to their heading */
+.journalMonthToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.journalMonthToggle:hover {
+  color: var(--purple);
+}
+.journalMonthToggle span {
+  color: var(--subtle);
+}
+.journalMonthChevron {
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: 0.1em;
+  color: var(--subtle);
+  transition: transform 0.32s var(--ease);
+}
+.journalMonth.open .journalMonthChevron {
+  transform: rotate(180deg);
+}
+.journalMonth:not(.open) {
+  gap: 12px;
+}
+.journalMonthPeek {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease-out,
+    background-color 0.18s ease-out;
+}
+.journalMonthPeek:hover {
+  border-color: var(--ink);
+  background: var(--white);
+  color: var(--ink);
+}
+.journalMonthPeek span {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--lavender);
+  color: var(--purple);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.journalMonthPeek span.draft {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--purple);
+}
+.journalMonthPeek span.more {
+  background: var(--canvas);
+  color: var(--muted);
+}
+.journalMonthPeek em {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .journalMonthChevron {
+    transition: none;
+  }
+}
+.journalCalLegend b {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.journalCalAsOf {
+  align-self: center;
+  color: var(--subtle);
+  font-size: 0.6875rem;
+}

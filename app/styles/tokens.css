@@ -1,0 +1,149 @@
+/*
+ * Visual language modelled on kerny.io:
+ * DM Sans 400/500, tight negative tracking, #fafafc paper, #111 ink,
+ * #5150ff blue accent, black pill buttons, borderless white cards with
+ * large radii and soft layered lavender-grey shadows, #111 dark sections.
+ *
+ * Theme: change the custom properties in :root (light) and :root[data-theme="dark"] below. Sections follow the app:
+ * shell, Updates, PR stack, Kanban, Connectors, Skills, Recent, Develop, then the responsive pass last.
+ * Breakpoints used: 1210, 1010, 640, 490, 380 px.
+ */
+:root {
+  --ink: #111111;
+  --ink-2: #1e1f25;
+  --muted: #5b5b74;
+  --subtle: #8c8da5;
+  --line: #eff0f4;
+  --line-strong: #d5d7df;
+  --paper: #fafafc;
+  --canvas: #f1f1f5;
+  --purple: #5150ff;
+  --indigo: #4342e6;
+  --lavender: #ededff;
+  --white: #fff;
+  --shadow-rgb: 170 169 193;
+  --shadow: 0 4px 10px rgb(var(--shadow-rgb) / 0.08), 0 18px 24px rgb(var(--shadow-rgb) / 0.08);
+  --shadow-lg:
+    0 5px 12px rgb(var(--shadow-rgb) / 0.1), 0 21px 21px rgb(var(--shadow-rgb) / 0.09),
+    0 48px 29px rgb(var(--shadow-rgb) / 0.05);
+  --shadow-card: 0 1px 2px rgb(var(--shadow-rgb) / 0.18), 0 6px 14px rgb(var(--shadow-rgb) / 0.08);
+  --shadow-card-hover: 0 2px 4px rgb(var(--shadow-rgb) / 0.2), 0 12px 22px rgb(var(--shadow-rgb) / 0.14);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --sans: "DM Sans Variable", "DM Sans", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Status colours: text on a soft tinted background. */
+  --red: #b23a1a;
+  --red-bg: #fff0ec;
+  --green: #137a4b;
+  --green-bg: #e9f8f0;
+  --amber: #9a5a00;
+  --amber-bg: #fff6e0;
+  color-scheme: light;
+}
+
+/* Dark theme: set by the masthead switch (data-theme on <html>). --ink and --white swap roles, so black pill
+ * buttons turn light and white cards turn dark without per-component rules. */
+:root[data-theme="dark"] {
+  --ink: #f2f2f7;
+  --ink-2: #e2e3ec;
+  --muted: #a3a4bb;
+  --subtle: #76778e;
+  --line: #2a2b34;
+  --line-strong: #3d3e4a;
+  --paper: #0e0f13;
+  --canvas: rgb(255 255 255 / 0.045); /* translucent, so columns and pills lift off whatever is behind them */
+  --purple: #8786ff;
+  --indigo: #a9a8ff;
+  --lavender: #26254a;
+  --white: #1b1c23;
+  --shadow-rgb: 0 0 0;
+  /* Black shadows read as a heavy dark halo on a dark page: keep them faint. */
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 8px 18px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.1), 0 16px 28px rgb(0 0 0 / 0.08);
+  --shadow-card: inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-card-hover: inset 0 0 0 1px rgb(255 255 255 / 0.09), 0 2px 8px rgb(0 0 0 / 0.14);
+  --red: #ff8f73;
+  --red-bg: #3b1e17;
+  --green: #52d49c;
+  --green-bg: #12301f;
+  --amber: #f2b65e;
+  --amber-bg: #342810;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+button,
+textarea,
+select,
+input {
+  font: inherit;
+  letter-spacing: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+figure {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4,
+strong {
+  font-weight: 500;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 21px 0;
+}
+svg {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+small,
+.quiet {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+code {
+  padding: 2px 7px;
+  width: max-content;
+  border-radius: 6px;
+  background: var(--lavender);
+  color: var(--indigo);
+  font: 500 0.8125rem/1.5 var(--mono);
+  letter-spacing: 0;
+}

@@ -1,0 +1,203 @@
+/* Connectors page. */
+
+/* ---------- Connectors ---------- */
+.connectors {
+  display: grid;
+  gap: 20px;
+}
+.connectorsBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-radius: 28px;
+}
+.connectorsBar > div {
+  flex: 1;
+  min-width: 0;
+}
+.connectorsBar strong {
+  font-size: 1.0625rem;
+  letter-spacing: -0.03em;
+}
+.connectorsBar p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.connectorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.connectorCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 24px;
+  border-radius: 28px;
+}
+.connectorCard.auth,
+.connectorCard.error,
+.connectorCard.missing {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--red) 30%, var(--white)),
+    var(--shadow);
+}
+.connectorHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.connectorHead > div {
+  flex: 1;
+  min-width: 0;
+}
+.connectorHead h2 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.connectorHead p {
+  color: var(--subtle);
+  font-size: 0.8125rem;
+}
+.connectorIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.connectorPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.connectorPill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.connectorPill.ok {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.connectorPill.auth,
+.connectorPill.missing {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.connectorPill.error {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.connectorState {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.connectorState strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.connectorDetail {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.connectorHistory {
+  display: grid;
+  gap: 6px;
+}
+.connectorTicks {
+  display: flex;
+  gap: 3px;
+  min-height: 18px;
+}
+.connectorTicks i {
+  flex: 0 1 8px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.connectorTicks i.ok {
+  background: #2fa36b;
+}
+.connectorTicks i.auth,
+.connectorTicks i.missing {
+  background: #f08a6c;
+}
+.connectorTicks i.error {
+  background: #d64545;
+}
+.connectorHistory small {
+  color: var(--subtle);
+  font-size: 0.75rem;
+}
+.connectorUsed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.connectorActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.connectorActions .primary,
+.connectorActions .secondary {
+  min-height: 40px;
+  padding: 8px 18px;
+}
+.connectorHint {
+  flex: 1 1 180px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.connectorHint code {
+  margin-right: 4px;
+}
+.connectorWaiting {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  color: var(--purple);
+  font-size: 0.875rem;
+}
+@media (max-width: 860px) {
+  .connectorGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .connectorsBar {
+    flex-wrap: wrap;
+  }
+  .connectorsBar .primary {
+    width: 100%;
+  }
+  .connectorCard {
+    padding: 18px;
+    border-radius: 22px;
+  }
+}

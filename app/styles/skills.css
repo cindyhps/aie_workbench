@@ -1,0 +1,238 @@
+/* Skills page. */
+
+/* ---------- Skills ---------- */
+.skillsView {
+  display: grid;
+  gap: 18px;
+}
+.skillStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.skillStats > div {
+  display: grid;
+  gap: 2px;
+  padding: 16px 20px;
+  border-radius: 22px;
+}
+.skillStats strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+.skillStats span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.skillCats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.skillCats button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.skillCats button span {
+  color: var(--subtle);
+  font-size: 0.75rem;
+}
+.skillCats button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+.skillCats button[aria-pressed="true"] span {
+  color: color-mix(in srgb, var(--white) 60%, transparent);
+}
+.skillLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.skillLayout.open {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.skillList {
+  position: relative;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border-radius: 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.skillList li + li {
+  border-top: 1px solid var(--line);
+}
+.skillNone {
+  padding: 28px;
+  color: var(--muted);
+  text-align: center;
+}
+.skillRow {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color 0.15s;
+}
+.skillRow:hover {
+  background: var(--paper);
+}
+.skillRow.active {
+  background: var(--lavender);
+}
+.skillName {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 0.9375rem/1.3 var(--mono);
+  letter-spacing: -0.01em;
+}
+.skillName svg {
+  color: var(--purple);
+  flex: none;
+}
+.skillDesc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.skillMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--subtle);
+  font-size: 0.75rem;
+}
+.skillMeta .tag {
+  padding: 2px 9px;
+  font-size: 0.6875rem;
+}
+.skillMeta .used {
+  color: var(--green);
+  font-weight: 500;
+}
+.skillDetail {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 12px;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  padding: 22px 24px;
+  border-radius: 28px;
+}
+.skillDetail header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.skillDetail h2 {
+  font: 500 1.125rem/1.3 var(--mono);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.skillDetail header p {
+  margin-top: 2px;
+  color: var(--subtle);
+  font-size: 0.8125rem;
+}
+.skillActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.skillActions .secondary {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+}
+.skillFull {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.skillFiles summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--purple);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.skillFiles ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.skillDoc {
+  margin: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font: 0.78rem/1.6 var(--mono);
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .skillLayout.open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skillDetail {
+    position: static;
+    max-height: none;
+  }
+  .skillStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .journalBar {
+    flex-wrap: wrap;
+  }
+}
+.skillSpark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.skillSpark i {
+  width: 4px;
+  border-radius: 1px;
+  background: var(--purple);
+  opacity: 0.75;
+}

@@ -1,0 +1,1087 @@
+/* Develop page: project scope bar, PR stack (tree and map), task context, projects, history. */
+
+/* ---------- Context panel ---------- */
+.context {
+  align-self: start;
+}
+.contextTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.contextBody {
+  padding: 22px 24px 24px;
+}
+.contextBody > .date {
+  color: var(--subtle);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.contextBody h3 {
+  margin: 6px 0 12px;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.contextMeta,
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--purple);
+  font-size: 0.875rem;
+}
+.contextLine {
+  margin-bottom: 16px;
+}
+.contextLine strong,
+.contextBody h4 {
+  font-size: 0.9375rem;
+}
+.contextLine p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.prTimeline {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.prTimeline li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px;
+}
+.prTimeline time {
+  color: var(--subtle);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+.textButton {
+  padding: 3px;
+  border: 0;
+  background: none;
+  font-weight: 500;
+}
+.textButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.segmented {
+  display: flex;
+  padding: 4px;
+  margin: 10px 0 12px;
+  border-radius: 999px;
+  background: var(--canvas);
+}
+.segmented button {
+  flex: 1;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  transition:
+    color 0.18s ease-out,
+    background-color 0.32s var(--ease);
+}
+.segmented button:hover {
+  color: var(--ink);
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 2px 6px rgb(var(--shadow-rgb) / 0.25);
+}
+.segmented.compact {
+  margin: 0;
+}
+.wide {
+  width: 100%;
+}
+.panelNote {
+  margin-top: 10px;
+}
+
+/* ---------- PR stack graph ---------- */
+.stackControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+.stackNotice {
+  margin: 0 28px 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 0.8125rem;
+}
+.graphWrap {
+  padding: 0 0 4px;
+}
+.graphTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 28px 12px;
+}
+.graphLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.graphLegend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: -6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.graphFrame {
+  overflow: auto;
+  padding: 4px 22px 22px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+/* All projects on one map: the canvas scrolls (or pans) inside a box instead of stretching the page. */
+.graphFrame.tall {
+  max-height: min(72vh, 760px);
+  overscroll-behavior: contain;
+  cursor: grab;
+}
+.graphFrame.tall:active {
+  cursor: grabbing;
+}
+.graphFrame.tall .prNode {
+  cursor: pointer;
+}
+.mapNote {
+  padding: 0 28px 10px;
+  font-size: 0.8125rem;
+}
+/* Root cards above the combined map: one per base branch, scroll sideways when there are many. */
+.mapRoots {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 28px 12px;
+  scrollbar-width: none;
+}
+.mapRoot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 168px;
+  max-width: 220px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: color-mix(in srgb, var(--white) 60%, transparent);
+  text-align: left;
+  transition: transform 0.18s ease-out;
+}
+.mapRoot:hover {
+  transform: translateY(-1px);
+}
+.mapRootTop {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  color: var(--white);
+}
+.mapRootTop code {
+  overflow: hidden;
+  padding: 0;
+  background: none;
+  color: var(--white);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mapRootTop b {
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--white) 16%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+.mapRoot strong {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--white);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mapRoot small {
+  color: color-mix(in srgb, var(--white) 55%, transparent);
+  font-size: 0.6875rem;
+}
+.graphCanvas {
+  position: relative;
+  transform-origin: 0 0;
+}
+.graphEdges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.graphEdges path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition: stroke 0.2s ease-out;
+}
+.graphEdges path.on {
+  stroke: var(--purple);
+  stroke-width: 2.5;
+}
+.graphEmpty {
+  padding: 24px 28px 32px;
+  color: var(--muted);
+}
+
+.tone-green {
+  --tone: #19a463;
+}
+.tone-amber {
+  --tone: #e69a12;
+}
+.tone-blue {
+  --tone: var(--purple);
+}
+.tone-red {
+  --tone: #e0452b;
+}
+.tone-grey {
+  --tone: #b4b5c6;
+}
+
+.trunkNode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: color-mix(in srgb, var(--white) 60%, transparent);
+}
+.trunkNode svg {
+  color: var(--white);
+}
+.trunkNode code {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  color: var(--white);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trunkNode small {
+  overflow: hidden;
+  color: color-mix(in srgb, var(--white) 55%, transparent);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trunkBranch {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-bottom: 3px;
+}
+.trunkNode strong {
+  overflow: hidden;
+  color: var(--white);
+  font-size: 0.875rem;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prNode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 12px 17px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: left;
+  overflow: hidden;
+  transition:
+    border-color 0.18s ease-out,
+    box-shadow 0.32s var(--ease),
+    transform 0.18s ease-out;
+}
+.prNode::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tone);
+  content: "";
+}
+.prNode:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+  transform: translateY(-1px);
+}
+.prNode.others {
+  background: var(--paper);
+  border-style: dashed;
+}
+.prNode.onPath {
+  border-color: rgb(81 80 255 / 0.45);
+}
+.prNode[aria-pressed="true"] {
+  border-color: var(--purple);
+  background: var(--lavender);
+  box-shadow: 0 0 0 3px rgb(81 80 255 / 0.15);
+}
+.prNodeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.prNodeTop .graphNumber {
+  font-size: 0.75rem;
+}
+.prNodeState {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.prNodeState i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.prNode strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.prNodeFoot {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+  min-width: 0;
+  color: var(--subtle);
+  font: 500 0.6875rem/1.3 var(--mono);
+  letter-spacing: 0;
+}
+.prNodeFoot span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prNodeFoot em {
+  flex: none;
+  margin-left: auto;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.mergePath {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 28px 20px;
+  border-top: 1px solid var(--line);
+  overflow-x: auto;
+}
+.mergePath > span {
+  flex: none;
+  color: var(--subtle);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.mergePath ol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mergePath li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.mergePath li + li::before {
+  color: var(--line-strong);
+  content: "→";
+}
+.mergePath button {
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.mergePath button:hover {
+  border-color: var(--ink);
+}
+.mergePath button[aria-current="true"] {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: var(--white);
+}
+
+@media (max-width: 640px) {
+  .sectionHead:has(.stackControls) {
+    flex-direction: column;
+  }
+  .stackControls {
+    justify-content: flex-start;
+  }
+  .graphTools,
+  .mergePath {
+    padding-inline: 18px;
+  }
+  .graphFrame {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prNode,
+  .graphEdges path {
+    transition: none;
+  }
+}
+
+/* ---------- PR stack tree (git-graph rails) ---------- */
+.segmented button {
+  white-space: nowrap;
+}
+.prTree {
+  margin: 0;
+  padding: 2px 20px 16px 22px;
+  list-style: none;
+}
+.treeRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  align-items: stretch;
+}
+/* isolation keeps the rail/dot z-index local, so the dots slide under the sticky headers
+ * (masthead, scope bar, project heading) instead of painting over them. */
+.treeGutter {
+  position: relative;
+  isolation: isolate;
+}
+.rail {
+  position: absolute;
+  width: 0;
+  border-left: 1.5px solid var(--line-strong);
+}
+.rail.full {
+  top: 0;
+  bottom: 0;
+}
+.rail.top {
+  top: 0;
+  height: 50%;
+}
+.rail.bottom {
+  top: 50%;
+  bottom: 0;
+}
+.rail.elbow {
+  top: 50%;
+  height: 0;
+  border-left: 0;
+  border-top: 1.5px solid var(--line-strong);
+}
+.rail.on {
+  border-color: var(--purple);
+  border-width: 2.5px;
+  z-index: 1;
+}
+.rail.elbow.on {
+  border-left: 0;
+}
+.treeDot {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border: 2.5px solid var(--white);
+  border-radius: 50%;
+  background: var(--tone, var(--subtle));
+  box-shadow: 0 0 0 1px var(--line-strong);
+  transform: translate(-50%, -50%);
+}
+.treeDot.trunk {
+  width: 14px;
+  height: 14px;
+  background: var(--ink);
+  box-shadow: none;
+}
+.treeRow.onPath .treeDot {
+  box-shadow: 0 0 0 2px var(--purple);
+}
+.trunkRow {
+  min-height: 52px;
+}
+.treeTrunk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  color: var(--ink);
+}
+.treeTrunk code {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+}
+.treeTrunk small {
+  color: var(--subtle);
+}
+.treeCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 3px 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  transition:
+    background-color 0.18s ease-out,
+    border-color 0.18s ease-out;
+}
+.treeCard:hover {
+  background: var(--paper);
+}
+.treeCard[aria-pressed="true"] {
+  border-color: rgb(81 80 255 / 0.35);
+  background: var(--lavender);
+}
+.treeMain {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.treeTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.treeTitle .graphNumber {
+  flex: none;
+  font-size: 0.8125rem;
+}
+.treeTitle strong {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.treeCard.others .treeTitle strong {
+  color: var(--muted);
+  font-weight: 400;
+}
+.treeMeta {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  color: var(--subtle);
+  font: 500 0.75rem/1.4 var(--mono);
+  letter-spacing: 0;
+}
+.treeMeta span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.treeMeta em {
+  flex: none;
+  font-style: normal;
+  color: var(--muted);
+}
+.treeDiff {
+  flex: none;
+}
+.treeState {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--white));
+  color: color-mix(in srgb, var(--tone) 70%, var(--ink));
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.treeState i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+@media (max-width: 640px) {
+  .prTree {
+    padding-inline: 10px 12px;
+  }
+  .treeCard {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .treeDiff {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .treeCard {
+    transition: none;
+  }
+}
+
+/* ---------- PR stack · project groups ---------- */
+.stackGroup + .stackGroup {
+  border-top: 1px solid var(--line);
+}
+.stackGroupHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 18px 28px 4px;
+}
+.stackGroupHead strong {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.stackGroupHead span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+/* All projects in Tree view: one scroll box; each project's heading stays pinned while its PRs scroll past. */
+.stackScroll {
+  max-height: min(72vh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+}
+.stackScroll .stackGroupHead {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 10px 28px 8px;
+  background: color-mix(in srgb, var(--white) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 1px 0 var(--line);
+}
+.stackScroll .stackGroupHead strong {
+  font-size: 0.875rem;
+}
+.stackScroll .stackGroupHead span {
+  font-size: 0.75rem;
+}
+.stackScroll .stackGroup + .stackGroup {
+  border-top: 0;
+}
+
+/* Develop: one page with the board, PR stacks, projects, and history */
+.layout.single.wide {
+  max-width: 1440px;
+}
+/* Develop project switcher: pinned under the masthead so the choice stays visible in every section.
+ * --masthead-h and --scope-h are measured by useCssHeight (components/ui/use-css-height.ts). */
+.scopeBar {
+  position: sticky;
+  z-index: 2;
+  top: var(--masthead-h, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: -14px -8px -8px;
+  padding: 10px 8px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+}
+.scopeHint {
+  flex: none;
+  color: var(--subtle);
+  font-size: 0.75rem;
+}
+@media (max-width: 640px) {
+  .scopeBar .kFilter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .scopeHint {
+    display: none;
+  }
+}
+.projectsPage > section,
+.projectsPage > div {
+  scroll-margin-top: calc(var(--masthead-h, 80px) + var(--scope-h, 0px) + 12px);
+}
+.developPr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 330px);
+  gap: 20px;
+  align-items: start;
+}
+.developPr .context {
+  position: sticky;
+  top: calc(var(--masthead-h, 80px) + var(--scope-h, 0px) + 12px);
+}
+@media (max-width: 1010px) {
+  .developPr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .developPr .context {
+    position: static;
+  }
+}
+
+/* Develop: project history timeline */
+.history .stackNotice {
+  margin-inline: 28px;
+}
+.historyStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 0 28px 8px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.historyStats b {
+  margin-right: 3px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.historyStats .segmented {
+  margin-left: auto;
+}
+.historyDays {
+  margin: 0;
+  padding: 4px 28px 8px;
+  list-style: none;
+}
+.historyDay {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.historyDay:first-child {
+  border-top: 0;
+}
+.historyDay h3 {
+  padding-top: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.historyItems {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.historyItem {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 16px;
+}
+.historyItem:hover {
+  background: var(--paper);
+}
+.historyIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--muted);
+}
+.historyItem.pr .historyIcon {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.historyItem.pr.merged .historyIcon {
+  background: var(--green-bg);
+  color: var(--green);
+}
+.historyItem.pr.closed .historyIcon {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.historyItem.historyJournal .historyIcon {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.historyBody {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 4px;
+}
+.historyLine {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.historyLine strong {
+  font-weight: 500;
+}
+.historyLast {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.historyMeta {
+  color: var(--subtle);
+  font-size: 0.75rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.historyNotes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.historyMore {
+  margin: 0 28px 20px;
+}
+@media (max-width: 640px) {
+  .historyDay {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .historyDays,
+  .historyStats {
+    margin-inline: 16px;
+    padding-inline: 0;
+  }
+  .historyStats .segmented {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .todayChevron {
+    transition: none;
+  }
+}
+.today .agenda {
+  margin-bottom: 0;
+}
+.kForm input[type="text"]:disabled {
+  color: var(--muted);
+}
+.kLinkField {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.kLinkField input {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0 !important;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+}
+.kLinkField .iconButton {
+  flex: none;
+}
+.kLinkField .iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.kForm label[for="k-link"] {
+  margin-bottom: 0;
+}
+
+/* Develop → Projects: compact cards, details on click */
+.projectChips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.projectChip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: left;
+  transition:
+    border-color 0.18s ease-out,
+    background-color 0.18s ease-out;
+}
+.projectChip:hover {
+  border-color: var(--line-strong);
+}
+.projectChip.current {
+  box-shadow: inset 0 0 0 1.5px var(--purple);
+  border-color: transparent;
+}
+.projectChip[aria-expanded="true"] {
+  background: var(--lavender);
+}
+.projectChip svg {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.32s var(--ease);
+}
+.projectChip[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.projectChipText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.projectChipText strong {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.projectChipText small {
+  overflow: hidden;
+  color: var(--subtle);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.projectDetail {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 18px 22px;
+  border-radius: 22px;
+  font-size: 0.9375rem;
+  animation: projectDetailIn 0.2s var(--ease);
+}
+.projectDetail p {
+  margin: 0;
+  color: var(--muted);
+}
+.projectDetail p strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.projectDetail .actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 0;
+}
+.projectDetail .secondary {
+  min-height: 40px;
+  padding: 8px 18px;
+}
+@keyframes projectDetailIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projectDetail {
+    animation: none;
+  }
+  .projectChip svg {
+    transition: none;
+  }
+}

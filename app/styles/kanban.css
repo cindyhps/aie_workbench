@@ -1,0 +1,933 @@
+/* Kanban board on the Develop page: columns, cards, drag and drop, the task dialog. */
+
+/* Kanban board with placeholder overlay (after reui.io c-kanban-1). Cards show the project where the
+ * original shows the assignee. */
+.kanban {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.kanban.dragging,
+.kanban.dragging * {
+  user-select: none;
+  cursor: grabbing !important;
+}
+.kToolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.kToolbar .segmented {
+  flex: none;
+}
+.kToolbar .segmented button {
+  white-space: nowrap;
+}
+.kToolbar .primary {
+  margin-left: auto;
+  flex: none;
+}
+.kToolbar .pageSection {
+  margin: 0 0 0 4px;
+}
+.kBoard {
+  display: grid;
+  gap: 14px;
+  align-items: stretch;
+}
+.kColumn {
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+  padding: 8px;
+  border-radius: 28px;
+  background: var(--canvas);
+  transition: opacity 0.18s ease-out;
+}
+.kColumn.ghost {
+  opacity: 0.4;
+}
+.kColumnHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 12px 14px;
+}
+.kColumnHead > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kColumnHead h2 {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.kCount {
+  min-width: 24px;
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.kHandle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--subtle);
+  cursor: grab;
+  touch-action: none;
+}
+.kHandle:hover {
+  background: var(--white);
+  color: var(--ink);
+}
+.kCards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+.kCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  touch-action: none;
+  transition:
+    box-shadow 0.32s var(--ease),
+    opacity 0.18s ease-out;
+}
+.kCard:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+:root[data-theme="dark"] .kCard {
+  background: rgb(255 255 255 / 0.055);
+} /* a tint, not a solid fill, so cards stand off the translucent column */
+.kCard.ghost {
+  opacity: 0.35;
+  box-shadow: none;
+}
+.kCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.kPriority {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.6;
+  text-transform: capitalize;
+}
+.kPriority.high {
+  background: var(--red-bg);
+  color: var(--red);
+}
+.kPriority.medium {
+  background: var(--lavender);
+  color: var(--purple);
+}
+.kPriority.low {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+.kCardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.kProject {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.kProject i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tone) 14%, white);
+  color: var(--tone);
+  font-size: 0.625rem;
+  font-style: normal;
+  font-weight: 500;
+}
+.kProject span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kCardFoot time {
+  flex: none;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.kCardFoot time.late {
+  color: var(--red);
+  font-weight: 500;
+}
+.kEmpty {
+  padding: 22px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 20px;
+  color: var(--subtle);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.kOverlay {
+  position: fixed;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  border: 2px dashed var(--line-strong);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--canvas) 35%, transparent);
+  pointer-events: none;
+}
+.kForm label,
+.kForm legend {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.kForm select,
+.kForm input[type="date"],
+.kForm input[type="text"] {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.kForm fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kForm legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.kFormRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.kFormRow .segmented.compact {
+  min-height: 42px;
+  align-items: center;
+}
+.kDelete {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--red);
+}
+@media (max-width: 640px) {
+  .kToolbar {
+    flex-wrap: wrap;
+  }
+  .kToolbar .primary {
+    margin-left: 0;
+  }
+  .kBoard {
+    grid-template-columns: 1fr !important;
+  }
+  .kColumn {
+    min-height: 0;
+  }
+  .kFormRow {
+    grid-template-columns: 1fr;
+  }
+}
+.kFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kFilter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transition:
+    color 0.18s ease-out,
+    background-color 0.18s ease-out,
+    border-color 0.18s ease-out;
+}
+.kFilter button:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.kFilter button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+.kFilter i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.kFilter span {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.kFilter button[aria-pressed="true"] span {
+  background: color-mix(in srgb, var(--white) 16%, transparent);
+  color: var(--white);
+}
+.kDueField {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+}
+.kForm .kDueField input[type="date"] {
+  flex: 1;
+  margin-top: 0;
+  min-width: 0;
+}
+.kDue {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--canvas);
+}
+.kDue.soon {
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-weight: 500;
+}
+.kCardFoot time.kDue.late {
+  background: var(--red-bg);
+}
+.projectsPage {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.pageSection {
+  margin: 0 0 14px 4px;
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.kMore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.kMore:hover {
+  background: var(--white);
+  color: var(--ink);
+}
+.kMore svg {
+  transition: transform 0.32s var(--ease);
+}
+.kMore.open svg {
+  transform: rotate(180deg);
+}
+
+/* Kanban: folded Done rail (narrow boards) */
+.kColumnHead .kHide {
+  margin-left: auto;
+  cursor: pointer;
+}
+.kRail {
+  min-height: 360px;
+  padding: 6px;
+  align-items: stretch;
+}
+.kRail.over {
+  outline: 2px dashed var(--purple);
+  outline-offset: -4px;
+}
+.kRailButton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.kRailButton:hover {
+  background: var(--white);
+  color: var(--ink);
+}
+.kRailButton > span:first-of-type {
+  writing-mode: vertical-rl;
+  letter-spacing: -0.01em;
+}
+@media (max-width: 640px) {
+  .kRail {
+    min-height: 0;
+  }
+  .kRailButton {
+    flex-direction: row;
+    justify-content: center;
+    padding: 10px;
+  }
+  .kRailButton > span:first-of-type {
+    writing-mode: horizontal-tb;
+  }
+}
+
+/* Kanban: cards linked to pull requests */
+.kCardTools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.kEdit {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--subtle);
+  opacity: 0;
+  transition:
+    opacity 0.18s ease-out,
+    background-color 0.18s ease-out;
+}
+.kCard:hover .kEdit,
+.kCard:focus-within .kEdit,
+.kEdit:focus-visible {
+  opacity: 1;
+}
+.kEdit:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (hover: none) {
+  .kEdit {
+    opacity: 1;
+  }
+}
+.kPrCard {
+  cursor: pointer;
+}
+.kRefs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kRefs li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--paper);
+}
+.kRef {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 4px 5px 9px;
+  border: 0;
+  border-radius: 12px 0 0 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.kRef:hover,
+.kSubLink:hover {
+  background: var(--lavender);
+}
+.kRef svg {
+  flex: none;
+  color: var(--muted);
+}
+.kRef b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.kRef .todayPill {
+  padding: 1px 7px;
+  font-size: 0.625rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+.kSubLink {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 0 12px 12px 0;
+  color: var(--subtle);
+}
+.kSubLink:hover {
+  color: var(--ink);
+}
+.kLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--purple);
+  font-size: 0.75rem;
+}
+.kLink span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kLink:hover span {
+  text-decoration: underline;
+}
+.kSynced {
+  flex: none;
+  overflow: hidden;
+  max-width: 55%;
+  font-size: 0.6875rem;
+  color: var(--subtle);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kSynced.reviewing {
+  color: var(--amber);
+}
+.kNote {
+  margin: -6px 0 0;
+  font-size: 0.8125rem;
+}
+.kError {
+  color: var(--red);
+}
+.kOptional {
+  margin-left: 4px;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kEdit {
+    transition: none;
+  }
+}
+
+/* Kanban task dialog */
+.kDialog {
+  width: min(100%, 600px);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+.kDialog .dialogHead {
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.kDialogSub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.kDialogSub .kProject {
+  font-size: 0.8125rem;
+}
+.kDot {
+  color: var(--subtle);
+}
+.kSyncBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--lavender);
+  color: var(--purple);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.kDialog .kForm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.kDialog .kField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.kDialog .kForm label,
+.kDialog .kForm legend {
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.kDialog .kForm legend {
+  margin-bottom: 8px;
+}
+.kDialog .kOptional {
+  margin-left: 4px;
+  color: var(--subtle);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.kDialog textarea {
+  margin: 0;
+  min-height: 76px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.kDialog .kFormRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.kDialog .kFormRow.single {
+  grid-template-columns: 1fr;
+}
+.kDialog .kForm select,
+.kDialog .kForm input[type="date"],
+.kDialog .kForm input[type="text"] {
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  transition: border-color 0.18s ease-out;
+}
+.kDialog textarea,
+.kDialog .kForm select,
+.kDialog .kForm input[type="date"],
+.kDialog .kForm input[type="text"] {
+  border-color: var(--line-strong);
+  background: var(--white);
+}
+.kDialog textarea:hover,
+.kDialog .kForm select:hover,
+.kDialog .kForm input:hover:not(:disabled) {
+  border-color: var(--subtle);
+}
+.kDialog textarea:focus,
+.kDialog .kForm select:focus,
+.kDialog .kForm input:focus {
+  border-color: var(--ink);
+}
+.kSelect {
+  position: relative;
+}
+.kSelect select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px !important;
+  cursor: pointer;
+}
+.kSelect svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.kDialog .kPriorityPick {
+  display: flex;
+  min-height: 44px;
+}
+.kPriorityPick button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.kPriorityPick i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+}
+.kPriorityPick button[aria-pressed="true"] i {
+  opacity: 1;
+}
+.kPriorityPick button.low[aria-pressed="true"] {
+  color: var(--amber);
+}
+.kPriorityPick button.medium[aria-pressed="true"] {
+  color: var(--purple);
+}
+.kPriorityPick button.high[aria-pressed="true"] {
+  color: var(--red);
+}
+.kAddDue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  transition:
+    color 0.18s ease-out,
+    border-color 0.18s ease-out;
+}
+.kAddDue:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.kDialog .kDueField {
+  display: flex;
+  gap: 8px;
+  min-height: 0;
+}
+.kDialog .kDueField input[type="date"] {
+  flex: 1;
+  min-width: 0;
+}
+.kDialog .kDueField .iconButton,
+.kDialog .kLinkField .iconButton {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.kDialog .kLinkField {
+  margin: 0;
+}
+.kLinkInput {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.kLinkInput svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.kDialog .kLinkInput input[type="text"] {
+  width: 100%;
+  padding-left: 40px;
+}
+.kDialog .kLinkInput input:disabled {
+  background: var(--paper);
+  color: var(--muted);
+  cursor: default;
+}
+.kLinkField.invalid input {
+  border-color: var(--red) !important;
+}
+.kDialog .kNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.kDialog .kNote.kError {
+  color: var(--red);
+}
+.kActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.kActionsEnd {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.kActions .primary,
+.kActions .secondary {
+  min-height: 44px;
+  padding: 8px 20px;
+}
+.kDialog .kDelete {
+  margin-left: 0;
+  padding: 8px 4px;
+}
+@media (max-width: 640px) {
+  .kDialog {
+    padding: 22px 20px;
+    border-radius: 24px;
+  }
+  .kDialog .kFormRow {
+    grid-template-columns: 1fr;
+  }
+}
+.kScroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kScroll.on {
+  max-height: 500px;
+  margin: 0 -4px;
+  padding: 2px 4px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.kScroll.on.long {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+/* Dragging a card: a lifted copy follows the pointer, the drop slot is a tinted outline, and the target column lights up. */
+.kOverlay.kLift,
+.kOverlay.kLiftCol {
+  border: 0;
+  background: none;
+}
+.kLiftInner {
+  transform-origin: 30% 20%;
+  animation: kLift 0.18s var(--ease) forwards;
+}
+.kLift .kCard.ghost {
+  opacity: 1;
+  cursor: grabbing;
+  box-shadow:
+    0 0 0 1.5px var(--purple),
+    0 18px 36px rgb(17 17 17 / 0.22),
+    0 4px 10px rgb(17 17 17 / 0.12);
+}
+@keyframes kLift {
+  to {
+    transform: rotate(-2deg) scale(1.03);
+  }
+}
+.kScroll .kCard.ghost {
+  opacity: 1;
+  border: 1.5px dashed var(--purple);
+  background: color-mix(in srgb, var(--lavender) 70%, transparent);
+  box-shadow: none;
+}
+.kScroll .kCard.ghost > * {
+  visibility: hidden;
+}
+.kColumn.over:not(.kRail) {
+  background: color-mix(in srgb, var(--lavender) 55%, var(--canvas));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--purple) 35%, transparent);
+  transition:
+    background-color 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+}
+.kLiftCol .kLiftInner {
+  display: flex;
+  height: 100%;
+  padding: 18px 22px;
+  border: 1.5px solid var(--purple);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--white) 70%, transparent);
+  box-shadow: 0 18px 36px rgb(17 17 17 / 0.18);
+  backdrop-filter: blur(2px);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kLiftInner {
+    animation: none;
+  }
+}
+.kNotice {
+  margin: 0;
+}

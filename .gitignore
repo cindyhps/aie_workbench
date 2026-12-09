@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Personal settings: created from the committed examples by `npm run setup`
+.env*.local
+.env
+config/workbench.json
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+*.log
