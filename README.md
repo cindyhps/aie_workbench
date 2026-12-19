@@ -1,6 +1,6 @@
 # AIE Workbench
 
-**Version 0.4.1** · runs on your own computer only
+**Version 0.5.0** · runs on your own computer only
 
 A personal dashboard for engineers who work with AI coding tools. It puts your day in one place: today's meetings, your tasks, the pull requests you are waiting on, a daily work journal, and your Claude Code skills.
 
@@ -144,7 +144,7 @@ The script path is set by `WORKBENCH_SYNC_SCRIPT`. **Show file** opens the repor
 
 ## Changelog
 
-**Unreleased**
+**0.5.0**
 
 - Develop: **Explain flow** in Task context writes a step-by-step explainer of a PR (before and after, numbered steps with where, what, and why, and what to check) with a matching Excalidraw diagram.
 - Develop: an **Other** project for board cards and history outside your configured projects.
