@@ -116,6 +116,140 @@
   margin-top: 10px;
 }
 
+/* ---------- Explain flow (Task context) ---------- */
+.flowPanel {
+  margin-top: 16px;
+}
+.flowPanel .secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.flowPanel .secondary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.flowThumb {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  cursor: zoom-in;
+}
+.flowThumb img {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+.flowDialog {
+  width: min(100%, 980px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+.flowImage {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+}
+.flowText {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0;
+}
+.flowText h4 {
+  margin-bottom: 6px;
+  font-size: 0.9375rem;
+}
+
+/* Process steps: numbered like the diagram's boxes and coloured like them (green new, yellow changed, grey context). */
+.flowSteps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flowStep {
+  --step: #c9cad6;
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 16px;
+}
+.flowStep.new {
+  --step: #2fb36a;
+}
+.flowStep.changed {
+  --step: #e6b012;
+}
+/* The line joining one step to the next. */
+.flowStep:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: 0;
+  left: 14px;
+  width: 2px;
+  background: var(--line);
+}
+.flowStepNo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--step) 22%, transparent);
+  box-shadow: inset 0 0 0 2px var(--step);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.flowStepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.flowStepKind {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--step) 18%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.flowStep p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.flowIntro {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.flowStepWhere {
+  color: var(--muted);
+  font-size: 0.8125rem !important;
+}
+.flowStepWhy span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 /* ---------- PR stack graph ---------- */
 .stackControls {
   display: flex;
@@ -796,18 +930,91 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 330px);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
+/* Both cards share the row's height (stretch), so Task context and the PR card always end level. Task context
+ * uses tighter type and spacing here so it fits without scrolling; when it is still longer, the PR card grows
+ * with it. */
 .developPr .context {
-  position: sticky;
-  top: calc(var(--masthead-h, 80px) + var(--scope-h, 0px) + 12px);
+  align-self: stretch;
+}
+.developPr .contextTop {
+  gap: 10px;
+  padding: 16px 20px 12px;
+}
+.developPr .contextTop h2 {
+  font-size: 1.125rem;
+}
+.developPr .contextTop p {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+}
+.developPr .contextIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+.developPr .contextBody {
+  padding: 14px 20px 18px;
+}
+.developPr .contextBody > .date {
+  font-size: 0.6875rem;
+}
+.developPr .contextBody h3 {
+  margin: 4px 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.developPr .contextMeta,
+.developPr .context .textButton {
+  font-size: 0.8125rem;
+}
+.developPr .context hr {
+  margin: 12px 0;
+}
+.developPr .contextLine {
+  margin-bottom: 10px;
+}
+.developPr .contextLine strong,
+.developPr .contextBody h4 {
+  font-size: 0.8125rem;
+}
+.developPr .contextLine p,
+.developPr .context .quiet {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.developPr .prTimeline {
+  font-size: 0.75rem;
+}
+.developPr .context .segmented {
+  margin: 6px 0 8px;
+  padding: 3px;
+}
+.developPr .context .segmented button {
+  padding: 5px 10px;
+  font-size: 0.8125rem;
+}
+.developPr .context .primary,
+.developPr .context .secondary {
+  min-height: 38px;
+  padding: 8px 18px;
+  font-size: 0.8125rem;
+}
+.developPr .context .panelNote {
+  margin-top: 6px;
+}
+.developPr .flowPanel {
+  margin-top: 10px;
+}
+.developPr .flowThumb img {
+  max-height: 120px;
 }
 @media (max-width: 1010px) {
   .developPr {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .developPr .context {
-    position: static;
   }
 }
 
@@ -1084,4 +1291,22 @@
   .projectChip svg {
     transition: none;
   }
+}
+
+/* Pull requests section when the scope is Other (no repository). */
+.otherNote {
+  margin: 0;
+  padding: 20px 24px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* The scope bar's + button (Add project): a round chip after the project chips. */
+.kFilter .scopeAdd {
+  justify-content: center;
+  width: 34px;
+  padding: 7px 0;
+}
+.projectForm .kFormRow {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
 }

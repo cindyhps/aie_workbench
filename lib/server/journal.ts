@@ -8,7 +8,8 @@ import { env } from "./env";
 
 /**
  * Read-only access to the Daily Update journal: one markdown file per day in <dataDir>/journal/YYYY-MM-DD.md,
- * with optional front matter (labels, status, source). The files are written by the daily-update skill.
+ * with optional front matter (labels, status, source, and base: the doc text's hash when /daily-update extended
+ * an entry imported from the Google Doc). The files are written by the daily-update skill.
  */
 export class JournalRepository {
   constructor(readonly dir = join(env.dataDir, "journal")) {}
@@ -33,6 +34,7 @@ export class JournalRepository {
         .filter(Boolean),
       status: meta.status === "draft" ? "draft" : "final",
       source: meta.source ?? "manual",
+      extendsDoc: Boolean(meta.base),
       body,
       refined: this.refined(date, body),
     };

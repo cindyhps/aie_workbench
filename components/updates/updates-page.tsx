@@ -6,12 +6,12 @@ import { isoDay, parseDay } from "@/lib/shared/format";
 import type { JournalEntry as Entry } from "@/lib/shared/types";
 import type { Run, Week, WeeklyReport } from "@/lib/shared/runs";
 import { api, messageOf } from "@/lib/client/api";
-import { STORAGE_KEYS, copyText, store } from "@/lib/client/browser";
+import { STORAGE_KEYS, copyRich, copyText, store } from "@/lib/client/browser";
 import { Segmented } from "../ui/segmented";
 import EntryCard from "./entry-card";
 import { config } from "@/lib/config";
 import JournalCalendar from "./journal-calendar";
-import { docBlock, type Mode } from "./journal-format";
+import { docBlock, docHtml, type Mode } from "./journal-format";
 import { outline } from "./journal-outline";
 import SkillControls, { WeeklyReportCard } from "./skill-controls";
 import { useSkillRuns } from "./use-skill-runs";
@@ -118,9 +118,16 @@ export default function UpdatesPage({ onToast }: { onToast: (message: string) =>
   /* Entries written here (the daily-update skill) that the Google Doc does not have yet. */
   const localOnly = useMemo(() => filled?.filter((e) => e.source !== "google-doc") ?? [], [filled]);
 
-  const copy = (entry: Entry) => copyText(docBlock(entry), onToast, "Copied in Google Doc layout");
+  /* Copies as rich text, so pasting into the Google Doc keeps the heading, bullets and links. */
+  const copy = (entry: Entry) =>
+    copyRich(docHtml(entry), docBlock(entry), onToast, "Copied, ready to paste in Google Docs");
   const copyLocal = () =>
-    copyText(localOnly.map(docBlock).join("\n\n"), onToast, "Copied in Google Doc layout, newest first");
+    copyRich(
+      localOnly.map(docHtml).join(""),
+      localOnly.map(docBlock).join("\n\n"),
+      onToast,
+      "Copied, ready to paste in Google Docs (newest first)",
+    );
   const todayIso = isoDay();
 
   return (

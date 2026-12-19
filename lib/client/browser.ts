@@ -63,3 +63,23 @@ export async function copyText(text: string, notify: (message: string) => void, 
     notify("Clipboard unavailable. Select the text to copy it.");
   }
 }
+
+/** Copies HTML with a plain-text fallback, so rich editors (Google Docs) paste it formatted. */
+export async function copyRich(
+  html: string,
+  plain: string,
+  notify: (message: string) => void,
+  done = "Copied to clipboard",
+) {
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([plain], { type: "text/plain" }),
+      }),
+    ]);
+    notify(done);
+  } catch {
+    await copyText(plain, notify, done);
+  }
+}

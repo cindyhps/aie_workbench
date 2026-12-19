@@ -12,7 +12,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { projects } from "@/lib/config";
+import { OTHER, projects } from "@/lib/config";
 import { isoDay } from "@/lib/shared/format";
 import { COLUMN_TITLES, PRIORITIES, keyOf, type KanbanService, type PrRef, type Task } from "./board";
 import { Dialog } from "../../ui/dialog";
@@ -151,6 +151,7 @@ export function TaskDialog({ editing, service, columns, currentColumn, cardForPr
                     {q.name}
                   </option>
                 ))}
+                <option value={OTHER.id}>{OTHER.name}</option>
               </select>
               <ChevronDown size={16} aria-hidden="true" />
             </div>

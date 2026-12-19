@@ -110,18 +110,21 @@ function linkLabel(url: string) {
     return url;
   }
 }
-function inline(text: string, key = "i"): ReactNode[] {
+/* Inside a link (`linked`), URLs stay plain text: HTML forbids an <a> inside another <a>. */
+function inline(text: string, key = "i", linked = false): ReactNode[] {
   const out: ReactNode[] = [];
   let last = 0;
   let n = 0;
   for (const m of text.matchAll(inlinePattern)) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const k = `${key}-${n++}`;
-    if (m[2]) {
+    if (linked && (m[2] || m[3] || m[7])) {
+      out.push(m[2] ? m[1] : linkLabel(m[3] || m[7]));
+    } else if (m[2]) {
       const label = m[1].trim();
       out.push(
         <a key={k} href={m[2]} target="_blank" rel="noreferrer">
-          {/^https?:\/\//.test(label) ? linkLabel(label) : inline(label, k)}
+          {/^https?:\/\//.test(label) ? linkLabel(label) : inline(label, k, true)}
         </a>,
       );
     } else if (m[3] || m[7]) {
@@ -131,13 +134,17 @@ function inline(text: string, key = "i"): ReactNode[] {
           {linkLabel(url)}
         </a>,
       );
-    } else if (m[4]) out.push(<s key={k}>{inline(m[4], k)}</s>);
-    else if (m[5]) out.push(<strong key={k}>{inline(m[5], k)}</strong>);
+    } else if (m[4]) out.push(<s key={k}>{inline(m[4], k, linked)}</s>);
+    else if (m[5]) out.push(<strong key={k}>{inline(m[5], k, linked)}</strong>);
     else if (m[6]) out.push(<code key={k}>{m[6]}</code>);
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
   return out;
+}
+/** One line of journal-style Markdown (links, **bold**, `code`, ~~strike~~) without the list around it. */
+export function Inline({ text }: { text: string }) {
+  return <>{inline(text)}</>;
 }
 export function Outline({ nodes }: { nodes: Node[] }) {
   return (

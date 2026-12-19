@@ -11,7 +11,7 @@ import {
   RefreshCw,
   Terminal,
 } from "lucide-react";
-import { config, projects } from "@/lib/config";
+import { config, OTHER, projects } from "@/lib/config";
 import { clock, dayLabel, minutesLabel } from "@/lib/shared/format";
 import type { HistoryItem, HistoryStats, ProjectHistory as History } from "@/lib/shared/types";
 import { api, messageOf } from "@/lib/client/api";
@@ -82,7 +82,7 @@ function sessionLength(start: string, end: string) {
 }
 
 function Item({ item }: { item: Tagged }) {
-  const tag = item.project && <span className="historyProject">{config.findProject(item.project).short}</span>;
+  const tag = item.project && <span className="historyProject">{config.projectName(item.project, "short")}</span>;
   if (item.kind === "pr") {
     const Icon = item.event === "merged" ? GitMerge : item.event === "closed" ? GitPullRequestClosed : GitPullRequest;
     const verb = { opened: "Opened", merged: "Merged", closed: "Closed" }[item.event];
@@ -168,7 +168,7 @@ export default function ProjectHistory({ project }: { project: string }) {
   async function load(refresh = false) {
     setLoading(true);
     setError("");
-    const ids = project === "all" ? projects.map((p) => p.id) : [project];
+    const ids = project === "all" ? [...projects.map((p) => p.id), OTHER.id] : [project];
     try {
       const parts = await Promise.all(
         ids.map((id) =>
@@ -194,7 +194,7 @@ export default function ProjectHistory({ project }: { project: string }) {
     .map((d) => ({ ...d, items: filter === "all" ? d.items : d.items.filter((i) => i.kind === filter) }))
     .filter((d) => d.items.length);
   const stats = current?.stats ?? null;
-  const name = project === "all" ? "all projects" : config.findProject(project).name;
+  const name = project === "all" ? "all projects" : config.projectName(project);
   const windowDays = current?.windowDays ?? 60;
 
   return (
@@ -203,7 +203,10 @@ export default function ProjectHistory({ project }: { project: string }) {
         <div>
           <h2 id="history-title">Project history</h2>
           <p>
-            Work progress for {name} from your PRs, Claude Code sessions, and journal · last {windowDays} days
+            {project === OTHER.id
+              ? "Work outside the configured projects, from Claude Code sessions and journal lines no project claims"
+              : `Work progress for ${name} from your PRs, Claude Code sessions, and journal`}{" "}
+            · last {windowDays} days
           </p>
         </div>
         <button

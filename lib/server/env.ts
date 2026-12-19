@@ -26,6 +26,10 @@ export const env = Object.freeze({
       "scripts",
       "scheduled-sync.sh",
     ),
+  /** Where "Explain flow" saves PR diagrams. Must sit inside the Excalidraw MCP server's EXCALIDRAW_EXPORT_DIR. */
+  flowDir: process.env.WORKBENCH_FLOW_DIR || join(homedir(), "Documents", "diagrams", "pr-flows"),
+  /** The Excalidraw canvas the MCP server draws on (its EXPRESS_SERVER_URL). */
+  excalidrawUrl: process.env.WORKBENCH_EXCALIDRAW_URL || "http://127.0.0.1:3031",
   /** Session log folders whose name contains this text are skipped (unattended automation runs). */
   sessionExclude: process.env.WORKBENCH_SESSION_EXCLUDE ?? "cache-daily-update",
   /** How far back Project history looks. */

@@ -18,7 +18,7 @@ export function useStackSelection(workspace: PrWorkspace) {
   function pickScope(next: Scope) {
     setScope(next);
     store.setText(STORAGE_KEYS.prScope, next);
-    if (next !== "all") setProjectId(next);
+    if (config.hasProject(next)) setProjectId(next);
   }
 
   /** Select a PR inside a project's stack. */
@@ -38,8 +38,8 @@ export function useStackSelection(workspace: PrWorkspace) {
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("project");
-    const saved = config.hasProject(fromUrl) ? fromUrl : store.text(STORAGE_KEYS.prScope);
-    if (saved && (saved === "all" || config.hasProject(saved))) pickScope(saved);
+    const saved = config.hasProjectOrOther(fromUrl) ? fromUrl : store.text(STORAGE_KEYS.prScope);
+    if (saved && (saved === "all" || config.hasProjectOrOther(saved))) pickScope(saved);
   }, []);
 
   /* Keep a valid selection: a PR inside one of the visible projects, preferring my own. Wait until every

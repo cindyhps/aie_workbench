@@ -1,8 +1,11 @@
 "use client";
 
 import { CalendarDays, ExternalLink, FileText, GitPullRequest, Link2, Pencil } from "lucide-react";
+import { GoogleAppIcon } from "@/components/ui/google-icons";
 import type { Project } from "@/lib/config";
 import { shortDate } from "@/lib/shared/format";
+import { fileTitle, linkService } from "@/lib/shared/link-service";
+import type { DocLink } from "@/lib/shared/types";
 import { keyOf, type PrIndex, type PrRef, type Task } from "./board";
 import { ProjectBadge } from "./project-badge";
 
@@ -13,6 +16,8 @@ type Props = {
   /** The PRs the card is about (its own link, or #numbers in the title). */
   refs: PrRef[];
   prIndex: PrIndex | null;
+  /** Document links from the journal, for naming Google files linked on the card. */
+  docs: DocLink[] | null;
   today: string;
   /** The drop-slot placeholder or the lifted copy: not focusable, not draggable. */
   ghost?: boolean;
@@ -37,12 +42,29 @@ function prStatus(ref: PrRef, prIndex: PrIndex | null) {
 
 /** One Kanban card: title, priority, linked PRs with their status, a document link, project, and due date. */
 export default function KanbanCard(props: Props) {
-  const { task, col, project, refs, prIndex, today, ghost = false, onPress, onKeyDown, onEdit, onOpenRef } = props;
+  const {
+    task,
+    col,
+    project,
+    refs,
+    prIndex,
+    docs,
+    today,
+    ghost = false,
+    onPress,
+    onKeyDown,
+    onEdit,
+    onOpenRef,
+  } = props;
   const open = col !== "done";
   const late = task.due && open && task.due < today;
   const dueToday = task.due === today && open;
   const live = task.auto && task.pr ? prIndex?.prs[keyOf(task.pr)] : undefined;
   const first = refs[0];
+  /* Google links show the app's icon and the file's name (from the journal), or the app's name. */
+  const service = task.link ? linkService(task.link) : null;
+  const linkText =
+    task.linkTitle ?? fileTitle(service, docs) ?? service?.name ?? task.link?.replace(/^https?:\/\/(www\.)?/i, "");
   const label = [
     `${task.title}.`,
     `${task.priority} priority.`,
@@ -68,12 +90,12 @@ export default function KanbanCard(props: Props) {
       <div className="kCardTop">
         <span className="kTitle">{task.title}</span>
         <span className="kCardTools">
-          <span className={`kPriority ${task.priority}`}>{task.priority}</span>
           {first && (
             <button className="kEdit" {...inner} onClick={onEdit} aria-label={`Edit “${task.title}”`} title="Edit task">
               <Pencil size={13} />
             </button>
           )}
+          <span className={`kPriority ${task.priority}`}>{task.priority}</span>
         </span>
       </div>
 
@@ -117,10 +139,22 @@ export default function KanbanCard(props: Props) {
           target="_blank"
           rel="noreferrer"
           {...inner}
-          title={task.linkAuto ? `Matched from your journal: ${task.linkTitle}` : task.link}
+          title={
+            task.linkAuto
+              ? `Matched from your journal: ${task.linkTitle}`
+              : service
+                ? `${service.name}: ${linkText}`
+                : task.link
+          }
         >
-          {task.linkAuto ? <FileText size={13} aria-hidden="true" /> : <Link2 size={13} aria-hidden="true" />}
-          <span>{task.linkTitle ?? task.link.replace(/^https?:\/\/(www\.)?/i, "")}</span>
+          {service ? (
+            <GoogleAppIcon kind={service.kind} />
+          ) : task.linkAuto ? (
+            <FileText size={13} aria-hidden="true" />
+          ) : (
+            <Link2 size={13} aria-hidden="true" />
+          )}
+          <span>{linkText}</span>
         </a>
       )}
 
