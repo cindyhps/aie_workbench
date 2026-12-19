@@ -1,6 +1,6 @@
 {
   "name": "aie-workbench",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Local web workbench that helps an AI engineer track their work: Kanban, stacked PRs, daily journal, skills, and connectors",
   "private": true,
   "type": "module",
