@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarDays, Clipboard, ExternalLink, GitBranch, HardDrive, Mail, Plug, RefreshCw, X } from "lucide-react";
+import { CalendarDays, Clipboard, ExternalLink, GitBranch, HardDrive, Plug, RefreshCw, X } from "lucide-react";
 import type { ConnectorState, ConnectorsPayload as Payload } from "@/lib/shared/types";
 import { compactDuration } from "@/lib/shared/format";
 import { api, messageOf } from "@/lib/client/api";
@@ -12,7 +12,6 @@ import { api, messageOf } from "@/lib/client/api";
 
 const icons: Record<string, typeof Plug> = {
   "google-calendar": CalendarDays,
-  gmail: Mail,
   "google-drive": HardDrive,
   github: GitBranch,
 };

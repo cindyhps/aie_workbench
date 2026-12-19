@@ -6,7 +6,7 @@ import type { RepoPullRequests } from "@/lib/shared/types";
  * Recent page, and the PR index the Kanban sync uses. Pure logic, no React: build one with the raw data from
  * usePullRequests() and read from it. */
 
-/** "all" or a project id: which projects the Develop page shows. */
+/** "all", a project id, or "other" (no PRs): which projects the Develop page shows. */
 export type Scope = "all" | (string & {});
 
 /** One project's share of the loaded PRs. `stack` is null until its repository answers or when it failed. */

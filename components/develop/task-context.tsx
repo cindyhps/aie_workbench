@@ -8,6 +8,7 @@ import type { ProjectPrs } from "@/lib/client/pr-workspace";
 import type { Checkpoints } from "@/lib/client/use-checkpoints";
 import { Dialog } from "../ui/dialog";
 import { Segmented } from "../ui/segmented";
+import PrFlowPanel from "./pr-flow";
 import PrTimeline from "./pr-timeline";
 
 /** Assistants the review prompt can be opened in. */
@@ -22,7 +23,7 @@ type Props = {
   onToast: (message: string) => void;
 };
 
-/** Side panel for the selected PR: its base, next step, checkpoint note, and a review prompt to copy. */
+/** Side panel for the selected PR: its base, next step, checkpoint note, a review prompt to copy, and Explain flow. */
 export default function TaskContext({ group, selected, live, checkpoints, onToast }: Props) {
   const [provider, setProvider] = useState<Provider>("Claude");
   const [dialog, setDialog] = useState<"" | "checkpoint" | "review">("");
@@ -88,6 +89,7 @@ export default function TaskContext({ group, selected, live, checkpoints, onToas
             <GitPullRequest size={17} /> Review PR
           </button>
           <p className="quiet panelNote">Preview the prompt before opening {provider}.</p>
+          <PrFlowPanel repo={group.project.repo} number={selected.number} onToast={onToast} />
         </div>
       )}
 

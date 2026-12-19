@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, GripVertical, Plus, RotateCcw } from "lucide-react";
-import { projects } from "@/lib/config";
+import { OTHER, projects } from "@/lib/config";
 import { isoDay } from "@/lib/shared/format";
 import type { DocLink } from "@/lib/shared/types";
 import { api } from "@/lib/client/api";
@@ -93,12 +93,7 @@ export default function Kanban({ scope, prIndex, onOpenPr, onCounts, heading }: 
     if (ready && docs) setBoard((b) => service.linkDocuments(b, docs));
   }, [ready, docs, board, service]);
   useEffect(() => {
-    onCounts?.(
-      KanbanService.countByProject(
-        board,
-        projects.map((p) => p.id),
-      ),
-    );
+    onCounts?.(KanbanService.countByProject(board, [...projects.map((p) => p.id), OTHER.id]));
   }, [board, onCounts]);
   useEffect(() => {
     if (!root) return;
@@ -170,6 +165,7 @@ export default function Kanban({ scope, prIndex, onOpenPr, onCounts, heading }: 
         project={service.project(task.project)}
         refs={service.refsOf(task)}
         prIndex={prIndex}
+        docs={docs}
         today={today}
         ghost={ghost}
         onPress={(e) => dnd.pressCard(e, task.id, col)}
@@ -291,7 +287,13 @@ export default function Kanban({ scope, prIndex, onOpenPr, onCounts, heading }: 
                   {cardsFor(key)}
                 </div>
                 {!count && !over(key) && (
-                  <p className="kEmpty">No tasks{scope !== "all" ? ` for ${service.project(scope)?.short}` : ""}.</p>
+                  <p className="kEmpty">
+                    No tasks
+                    {scope !== "all"
+                      ? ` for ${service.project(scope)?.short ?? (scope === OTHER.id ? OTHER.short : "")}`
+                      : ""}
+                    .
+                  </p>
                 )}
               </div>
             </div>

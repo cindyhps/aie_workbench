@@ -79,7 +79,9 @@ export default function EntryCard({
           <Sparkles size={13} />
           {[
             entry.source === "daily-update" &&
-              `Drafted by /daily-update${entry.status === "draft" ? ", review before sharing" : ""}`,
+              `${entry.extendsDoc ? "Google Doc entry + additions from /daily-update" : "Drafted by /daily-update"}${
+                entry.status === "draft" ? ", review before sharing" : ""
+              }`,
             mode === "refined" && !entry.refined && "Showing original text, refine pending",
           ]
             .filter(Boolean)

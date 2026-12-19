@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { OTHER } from "@/lib/config";
 import type { PrWorkspace } from "@/lib/client/pr-workspace";
 import type { Checkpoints } from "@/lib/client/use-checkpoints";
 import type { DevelopSection } from "../shell/views";
@@ -26,7 +27,8 @@ type Props = {
 
 /**
  * Develop: one page with the Kanban board, the PR stack with its task context, the project list, and the
- * project history. The scope bar's project choice applies to every section except the project list.
+ * project history. The scope bar's project choice applies to every section except the project list; Other
+ * (work outside the configured projects) has no pull requests.
  */
 export default function DevelopPage({
   workspace,
@@ -44,7 +46,7 @@ export default function DevelopPage({
 
   return (
     <div className="projectsPage">
-      <ScopeBar scope={scope} onPick={pickScope} counts={taskCounts} />
+      <ScopeBar scope={scope} onPick={pickScope} counts={taskCounts} onToast={onToast} />
       <section id="develop-board" aria-labelledby="board-title">
         <Kanban
           scope={scope}
@@ -62,16 +64,22 @@ export default function DevelopPage({
         <h2 id="prs-title" className="pageSection">
           Pull requests
         </h2>
-        <div className="developPr">
-          <StackSection workspace={workspace} selection={selection} loading={loading} onReload={onReload} />
-          <TaskContext
-            group={selection.group}
-            selected={selection.selected}
-            live={workspace.live}
-            checkpoints={checkpoints}
-            onToast={onToast}
-          />
-        </div>
+        {scope === OTHER.id ? (
+          <p className="surface otherNote">
+            Other has no repository, so it has no pull requests. Pick a project or All projects to see them.
+          </p>
+        ) : (
+          <div className="developPr">
+            <StackSection workspace={workspace} selection={selection} loading={loading} onReload={onReload} />
+            <TaskContext
+              group={selection.group}
+              selected={selection.selected}
+              live={workspace.live}
+              checkpoints={checkpoints}
+              onToast={onToast}
+            />
+          </div>
+        )}
       </section>
       <ProjectsSection
         current={scope}

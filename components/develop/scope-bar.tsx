@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import { projects } from "@/lib/config";
+import { useRef, useState } from "react";
+import { Plus } from "lucide-react";
+import { OTHER, projects } from "@/lib/config";
 import type { Scope } from "@/lib/client/pr-workspace";
 import { useCssHeight } from "../ui/use-css-height";
+import AddProjectDialog from "./add-project";
 import { projectTone } from "./kanban/project-badge";
 
 type Props = {
@@ -11,11 +13,13 @@ type Props = {
   onPick: (scope: Scope) => void;
   /** Kanban card count per project id, plus `all`. */
   counts: Record<string, number>;
+  onToast: (message: string) => void;
 };
 
-/** Sticky project picker under the masthead. It drives the board, the PR stack, and the history. */
-export default function ScopeBar({ scope, onPick, counts }: Props) {
+/** Sticky project picker under the masthead. It drives the board, the PR stack, and the history; + adds a project. */
+export default function ScopeBar({ scope, onPick, counts, onToast }: Props) {
   const bar = useRef<HTMLDivElement>(null);
+  const [adding, setAdding] = useState(false);
   useCssHeight(bar, "--scope-h");
 
   return (
@@ -31,8 +35,17 @@ export default function ScopeBar({ scope, onPick, counts }: Props) {
             <span>{counts[p.id] ?? 0}</span>
           </button>
         ))}
+        <button className={projectTone(OTHER.id)} aria-pressed={scope === OTHER.id} onClick={() => onPick(OTHER.id)}>
+          <i aria-hidden="true" />
+          {OTHER.name}
+          <span>{counts[OTHER.id] ?? 0}</span>
+        </button>
+        <button className="scopeAdd" onClick={() => setAdding(true)} aria-label="Add project" title="Add project">
+          <Plus size={15} />
+        </button>
       </div>
       <span className="scopeHint">Board · Pull requests · History</span>
+      {adding && <AddProjectDialog onClose={() => setAdding(false)} onToast={onToast} />}
     </div>
   );
 }

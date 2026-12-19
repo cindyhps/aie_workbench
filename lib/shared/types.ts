@@ -33,6 +33,8 @@ export type JournalEntry = {
   labels: string[];
   status: "draft" | "final";
   source: string;
+  /** True when /daily-update added to the Google Doc's text for this day (the doc lines are all kept). */
+  extendsDoc: boolean;
   body: string;
   refined: string | null;
 };

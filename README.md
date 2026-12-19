@@ -18,7 +18,7 @@ It only reads tools you already use (GitHub, Claude Code, your calendar and jour
 | **Develop**    | A task board, your pull requests drawn as a tree (which PR waits on which), and a history per project. |
 | **Skills**     | Every Claude Code skill you have installed, grouped by topic, and how often you use each one.          |
 | **Updates**    | Your daily journal as a calendar. One click drafts today's entry or a weekly summary.                  |
-| **Connectors** | Whether your linked accounts (GitHub, Google Calendar, Gmail, Drive) are still connected.              |
+| **Connectors** | Whether your linked accounts (GitHub, Google Calendar, Drive) are still connected.                     |
 
 Light and dark themes are included, and every page works on a phone.
 
@@ -79,7 +79,7 @@ Open http://127.0.0.1:3000. The first run creates two personal settings files, a
 }
 ```
 
-Save the file, reload the page, and your projects appear. Linux and macOS are supported; Windows is not tested.
+Save the file, reload the page, and your projects appear. Later you can also add one with the **+** button next to the project picker on the Develop page, which writes the same file (a production build shows it after a rebuild). Linux and macOS are supported; Windows is not tested.
 
 ## Privacy and safety
 
@@ -87,6 +87,7 @@ Save the file, reload the page, and your projects appear. Linux and macOS are su
 - It never stores passwords or tokens. GitHub and Google access come from the tools you already signed in to.
 - Your journal, board, and settings stay in local files, outside the repository.
 - The journal buttons run Claude Code with read-only access to your sources. They only write to the local journal and report files, and never post, send email, or edit your Google Docs.
+- **Explain flow** runs Claude Code with only `gh pr view` / `gh pr diff` for that one PR, the Excalidraw canvas, and writes inside the diagram folder. It never comments on or changes the PR.
 
 ## For developers
 
@@ -131,13 +132,31 @@ To add a page, add it to `VIEWS` in [components/shell/views.ts](components/shell
 | **Draft today** | Drafts today's entry with the `daily-update` skill (`scheduled-sync.sh today`) |
 | **Summarize**   | Writes this week's report (Sunday to Saturday) with the `weekly-report` skill  |
 
-The script path is set by `WORKBENCH_SYNC_SCRIPT`. **Show file** opens the report in your file manager.
+The script path is set by `WORKBENCH_SYNC_SCRIPT`. **Show file** opens the report in your file manager. When today's entry was already written in the journal document, **Draft today** keeps every line of it and adds only what is missing; the next Sync keeps that version until the document's text for the day changes.
+
+**Explain flow** (Develop → Task context, under Review PR) writes a step-by-step explainer of the selected PR, with an Excalidraw diagram whose numbered boxes match the steps. It needs the [Excalidraw MCP server](https://github.com/yctimlin/mcp_excalidraw) registered in Claude Code as `excalidraw`, with its canvas running. Results are saved in `WORKBENCH_FLOW_DIR` (default `~/Documents/diagrams/pr-flows`, which must sit inside the server's `EXCALIDRAW_EXPORT_DIR`); the canvas URL is `WORKBENCH_EXCALIDRAW_URL`.
+
+**Other** in the Develop project picker holds work outside your configured projects: board cards you file under Other, and the sessions and journal lines no project matches. It has no pull requests. The ids `other` and `all` are reserved in `config/workbench.json`.
 
 **Security details**: every `/api` route checks that the request is for `localhost`, and write routes also require a same-origin `Origin` header. The server binds to `127.0.0.1`, and outside tools run through `execFile` with argument lists, never a shell.
 
 </details>
 
 ## Changelog
+
+**Unreleased**
+
+- Develop: **Explain flow** in Task context writes a step-by-step explainer of a PR (before and after, numbered steps with where, what, and why, and what to check) with a matching Excalidraw diagram.
+- Develop: an **Other** project for board cards and history outside your configured projects.
+- Develop: a **+** button next to the project picker adds a project (name, repository, PR and history keywords, description) to `config/workbench.json`.
+- Kanban: Google Docs, Sheets, Slides, Drive, and Chat links show the app's icon and the file's name.
+- Kanban: the priority badge sits in each card's top-right corner at the same width for every level.
+- The browser tab shows the Workbench logo as its icon.
+- Task context is as tall as the pull request list beside it, with tighter text instead of a scrollbar.
+- Connectors: Gmail removed; nothing in Workbench sends email (the weekly report is text to copy).
+- Updates: an entry extended by **Draft today** on top of the journal document says so on its card.
+- Updates: **Copy** puts the entry on the clipboard as rich text, so it pastes into Google Docs as a heading and nested bullets instead of raw Markdown; the plain-text copy has no Markdown either.
+- Updates: a journal link whose text contains a URL no longer renders a link inside a link (a hydration error).
 
 **0.4.1**
 

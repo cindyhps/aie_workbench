@@ -31,6 +31,14 @@ async function request<T>(path: string, init: RequestInit, query?: Query, fallba
 export const api = {
   get: <T>(path: string, query?: Query, fallback?: string) => request<T>(path, { method: "GET" }, query, fallback),
   post: <T>(path: string, fallback?: string, query?: Query) => request<T>(path, { method: "POST" }, query, fallback),
+  /** POST with a JSON body. */
+  send: <T>(path: string, body: unknown, fallback?: string) =>
+    request<T>(
+      path,
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+      undefined,
+      fallback,
+    ),
   /** JSON body; `keepalive` lets the request finish while the page closes. */
   put: <T>(path: string, body: unknown, fallback?: string) =>
     request<T>(

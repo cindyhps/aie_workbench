@@ -36,6 +36,10 @@ type RawConfig = {
   projects: Project[];
 };
 
+/** Built-in catch-all scope next to the configured projects: work that belongs to none of them. It has no
+ *  repository, so it has no pull requests; its history is the sessions and journal lines no project claims. */
+export const OTHER = { id: "other", name: "Other", short: "Other" } as const;
+
 /** Day-off kinds a journal day can have, from its labels. */
 export type DayOff = "leave" | "holiday";
 
@@ -52,6 +56,8 @@ class WorkbenchConfig {
 
   constructor(data: RawConfig) {
     if (!data.projects?.length) throw new Error("config/workbench.json needs at least one project.");
+    if (data.projects.some((p) => p.id === OTHER.id || p.id === "all"))
+      throw new Error(`config/workbench.json: the project ids "${OTHER.id}" and "all" are reserved.`);
     this.user = data.user;
     this.projects = data.projects;
     this.calendarRange = { from: data.journal.calendarFrom, to: data.journal.calendarTo };
@@ -71,6 +77,16 @@ class WorkbenchConfig {
 
   hasProject(id: string | null | undefined) {
     return this.projects.some((p) => p.id === id);
+  }
+
+  /** A configured project or Other: what a Kanban card or a history request may name. */
+  hasProjectOrOther(id: string | null | undefined) {
+    return id === OTHER.id || this.hasProject(id);
+  }
+
+  /** Display name of a project id, Other included; unknown ids fall back to the default project. */
+  projectName(id: string, form: "name" | "short" = "name") {
+    return id === OTHER.id ? OTHER[form] : this.findProject(id)[form];
   }
 
   /** Journal labels: "Leave"/"Sick" days, public holidays, and work places ("Home", "Office"). */

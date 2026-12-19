@@ -18,7 +18,6 @@ const claudeConnector = (id: string, name: string, usedBy: string[]): ConnectorD
 
 export const CONNECTORS: ConnectorDef[] = [
   claudeConnector("google-calendar", "Google Calendar", ["Agenda", "daily-update sync", "weekly-report"]),
-  claudeConnector("gmail", "Gmail", ["weekly-report email"]),
   claudeConnector("google-drive", "Google Drive", ["journal import from Google Docs"]),
   {
     id: "github",
